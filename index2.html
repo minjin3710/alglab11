@@ -1,0 +1,129 @@
+<!DOCTYPE html>
+<html lang="mn">
+<head>
+    <meta charset="UTF-8">
+    <title>lab11</title>
+</head>
+<body style="margin:0">
+    <canvas id="mycanvas" width="500" height="500" style="border: 1px solid blue;"></canvas>
+    <script>
+        const canvas = document.getElementById("mycanvas");
+        const ctx = canvas.getContext("2d");
+
+        class Durvuljin {
+            constructor(x, y, urgun, undur) {
+                this.x = x;
+                this.y = y;
+                this.urgun = urgun;
+                this.undur = undur;
+            }
+            zurah() {
+                ctx.beginPath();
+                ctx.rect(this.x, this.y, this.urgun, this.undur);
+                ctx.fillStyle = "#0095DD";
+                ctx.fill();
+                ctx.closePath();
+            }
+        }
+
+        class Tsohiur extends Durvuljin {
+            constructor(x, y, urgun, undur) {
+                super(x, y, urgun, undur);
+            }
+            hudluh(dx) {
+                ctx.clearRect(this.x, this.y, this.urgun, this.undur); // могой шиг сунахаас сэргийлнэ
+                this.x = this.x + dx;
+                if (this.x < 0) this.x = 0;
+                if (this.x + this.urgun > 500) this.x = 500 - this.urgun;
+                this.zurah();
+            }
+        }
+        let tsohiur = new Tsohiur(200, 400, 80, 10);
+
+        function Bumbug(x, y, radius) {
+            this.x = x;
+            this.y = y;
+            this.radius = radius;
+            this.zurah = function () {
+                ctx.beginPath();
+                ctx.arc(this.x, this.y, this.radius, 0, 2 * 3.14);
+                ctx.fillStyle = "#0095DD";
+                ctx.fill();
+                ctx.closePath();
+            };
+            this.chiglelX = 1;
+            this.chiglelY = -1;
+            this.hudluh = function () {
+                if (this.x + this.chiglelX > 500) this.chiglelX = -this.chiglelX;
+                if (this.y + this.chiglelY < 0) this.chiglelY = -this.chiglelY;
+                if (this.x + this.chiglelX < 0) this.chiglelX = -this.chiglelX;
+                if (this.y + this.chiglelY > 400) this.chiglelY = -this.chiglelY;
+
+                this.x = this.x + this.chiglelX;
+                this.y = this.y + this.chiglelY;
+                this.zurah();
+            };
+        }
+        let bumbug = new Bumbug(250, 300, 10);
+
+        let onoo = {
+            utga: 0,
+            zurah: function () {
+                ctx.font = "16px Arial";
+                ctx.fillStyle = "#0095DD";
+                ctx.fillText("Оноо: " + this.utga, 8, 20);
+            }
+        };
+        let ami = {
+            utga: 3,
+            zurah: function () {
+                ctx.font = "16px Arial";
+                ctx.fillStyle = "#0095DD";
+                ctx.fillText("Ами: " + this.utga, 430, 20);
+            }
+        };
+
+        let saaduud = [];
+        for (let x = 30; x < 500; x += 80) {
+            for (let y = 30; y < 150; y += 40) {
+                let saad = new Durvuljin(x, y, 60, 20);
+                saaduud.push(saad);
+            }
+        }
+        console.log(saaduud);
+
+        function zurah() {
+            ctx.clearRect(0, 0, 500, 500);
+            saaduud.forEach((saad,index)=> {
+                
+                if (bumbug.x > saad.x && bumbug.x < saad.x + saad.urgun &&
+                    bumbug.y > saad.y && bumbug.y < saad.y + saad.undur) 
+                        saaduud.splice(index, 1);
+                else saad.zurah();
+                    
+            })
+                bumbug.hudluh();
+                tsohiur.hudluh(0);
+                onoo.zurah();
+                ami.zurah();
+            }
+        let timer = setInterval(zurah, 10);
+
+        document.addEventListener("keydown", keyDownHandler);
+        function keyDownHandler(e) {
+            if (e.keyCode == 39) {
+                tsohiur.hudluh(5);
+            } else if (e.keyCode == 37) {
+                tsohiur.hudluh(-5);
+            }
+        }
+        document.addEventListener("mousemove", mouseMoveHandler);
+        function mouseMoveHandler(e) {
+            let baruun = canvas.getBoundingClientRect();
+            let hulganaX = e.clientX - baruun.left;
+            let shineX = hulganaX - tsohiur.urgun / 2;
+            tsohiur.hudluh(shineX - tsohiur.x);
+}
+    </script>
+</body>
+</html>
